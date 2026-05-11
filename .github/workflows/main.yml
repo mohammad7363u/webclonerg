@@ -1,0 +1,37 @@
+name: Smart Web Cloner with Security Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      site-url:
+        description: 'The Website URL to Clone'
+        required: true
+        default: 'https://example.com'
+
+jobs:
+  clone-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Clone Website with wget
+        run: |
+          echo "Cloning ${{ github.event.inputs.site-url }}..."
+          wget \
+            --mirror \
+            --page-requisites \
+            --adjust-extension \
+            --convert-links \
+            --wait=1 \
+            --random-wait \
+            --limit-rate=100K \
+            --no-parent \
+            --directory-prefix=./cloned-site/ \
+            "${{ github.event.inputs.site-url }}"
+          echo "Cloning complete. Generating metadata..."
+          # ایجاد فایل metadata.json
+          echo "{
+            \"url\": \"${{ github.event.inputs.site-url }}\",
+            \"cloned_at\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",
+            \"files_count\": $(find ./cloned-site/ -type f | w
